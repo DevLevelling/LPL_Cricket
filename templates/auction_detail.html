@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="bg-white bg-opacity-50 backdrop-filter backdrop-blur-lg border border-white border-opacity-30 rounded-2xl p-6 shadow-xl">
+      <div class="w-full">
+        <h2 class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-400 to-emerald-400 mb-2">Auction: {{ player.name }}</h2>
+        <p class="text-sm text-gray-300 mb-4">Base price: {{ player.base_price or 0 }}</p>
+        <div class="mt-2 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="rounded-xl p-4 bg-white bg-opacity-30 backdrop-filter backdrop-blur-lg border border-white border-opacity-30">
+            <p class="text-sm text-gray-300">Team A Remaining</p>
+            <p class="font-bold text-lg text-blue-400">{{ team_a_remaining }} / {{ team_a_budget }}</p>
+          </div>
+          <div class="rounded-xl p-4 bg-white bg-opacity-30 backdrop-filter backdrop-blur-lg border border-white border-opacity-30">
+            <p class="text-sm text-gray-300">Team B Remaining</p>
+            <p class="font-bold text-lg text-purple-400">{{ team_b_remaining }} / {{ team_b_budget }}</p>
+          </div>
+        </div>
+        <p class="mt-1">
+          {% if player.sold %}
+            <span class="text-green-700 font-medium">SOLD to Team {{ player.sold_team }} @ {{ player.sold_price }}</span>
+          {% else %}
+            <span class="text-yellow-700">Final rounds left: {{ player.final_rounds_left }}</span>
+          {% endif %}
+        </p>
+
+        {% if not player.sold %}
+        {% set img_url = player.media_url or url_for('static', filename='uploads/' ~ (player.name|lower|replace(' ', '_')) ~ '.png') %}
+        {% set amounts = bids|map(attribute='amount')|list %}
+        {% set highest_bid = (amounts|max) if (amounts|length > 0) else 0 %}
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <!-- Team A bid -->
+          <form method="post" class="rounded-xl p-6 space-y-4 bg-white bg-opacity-40 backdrop-filter backdrop-blur-lg border border-white border-opacity-30 shadow-xl">
+            <input type="hidden" name="action" value="bidA">
+            <div class="text-center">
+              <p class="font-extrabold text-2xl text-blue-900 mb-2 tracking-wide">Team A</p>
+              <p class="text-sm text-gray-700 mb-4">Remaining: {{ team_a_remaining }}</p>
+              {% set base_price = player.base_price or 0 %}
+              {% set next_bid_a = (base_price if base_price > 0 else 200) if (highest_bid == 0) else (highest_bid + 200) %}
+              <p class="text-lg font-semibold text-blue-700 mb-2">Next Bid: {{ next_bid_a }}</p>
+            </div>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-4 rounded-xl w-full text-lg font-bold shadow-lg transition transform hover:scale-105">BID</button>
+          </form>
+
+          <!-- Center image + Confirm -->
+          <div class="relative mx-auto max-w-lg flex flex-col">
+            {% set img = player_img_url %}
+            {% if img and not img.endswith('.pdf') %}
+              <img src="{{ img }}" alt="{{ player.name }}" class="w-full h-80 object-cover rounded-2xl shadow-2xl border border-white border-opacity-40">
+            {% else %}
+              <div class="w-full h-80 bg-gray-200 rounded-2xl shadow-2xl flex items-center justify-center text-gray-500">
+                <div class="text-center">
+                  <p class="text-lg font-semibold">{{ player.name }}</p>
+                  <p class="text-sm">No image available</p>
+                </div>
+              </div>
+            {% endif %}
+            {% if player.sold %}
+            <div class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded-2xl">
+              <span class="bg-green-600 text-white px-6 py-3 rounded-lg text-2xl font-bold shadow-lg">SOLD</span>
+            </div>
+            {% elif player.unsold %}
+            <div class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded-2xl animate-pulse">
+              <span class="bg-red-600 text-white px-6 py-3 rounded-lg text-2xl font-bold shadow-lg">UNSOLD</span>
+            </div>
+            {% endif %}
+            <!-- Confirm Button Glass Card -->
+            <form method="post" class="mt-4 rounded-2xl p-5 bg-black bg-opacity-30 backdrop-filter backdrop-blur-xl border border-white border-opacity-40 shadow-2xl text-center relative overflow-hidden">
+              <div class="pointer-events-none absolute -inset-1 rounded-2xl" style="background: radial-gradient(600px 200px at 20% -10%, rgba(59,130,246,0.35), transparent 60%), radial-gradient(600px 200px at 80% 120%, rgba(16,185,129,0.35), transparent 60%);"></div>
+              <input type="hidden" name="action" value="confirm">
+              <p class="relative text-sm text-white mb-3 tracking-wide">Final rounds left: <span class="font-extrabold text-xl text-emerald-300">{{ player.final_rounds_left }}</span></p>
+              <button type="submit" class="relative btn bg-emerald-600 hover:bg-emerald-700 text-white px-10 py-4 rounded-2xl text-xl font-extrabold shadow-2xl transition transform hover:scale-105 w-full" style="box-shadow: 0 10px 30px rgba(16,185,129,0.35), 0 0 18px rgba(16,185,129,0.65);">Confirm Bid</button>
+            </form>
+          </div>
+
+          <!-- Team B bid -->
+          <form method="post" class="rounded-xl p-6 space-y-4 bg-white bg-opacity-40 backdrop-filter backdrop-blur-lg border border-white border-opacity-30 shadow-xl">
+            <input type="hidden" name="action" value="bidB">
+            <div class="text-center">
+              <p class="font-extrabold text-2xl text-purple-900 mb-2 tracking-wide">Team B</p>
+              <p class="text-sm text-gray-700 mb-4">Remaining: {{ team_b_remaining }}</p>
+              {% set base_price = player.base_price or 0 %}
+              {% set next_bid_b = (base_price if base_price > 0 else 200) if (highest_bid == 0) else (highest_bid + 200) %}
+              <p class="text-lg font-semibold text-purple-700 mb-2">Next Bid: {{ next_bid_b }}</p>
+            </div>
+            <button type="submit" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-4 rounded-xl w-full text-lg font-bold shadow-lg transition transform hover:scale-105">BID</button>
+          </form>
+        </div>
+        {% else %}
+        <!-- Sold state - show image only -->
+        {# img resolved server-side as player_img_url #}
+        <div class="mt-6 relative mx-auto max-w-lg">
+          {% if player_img_url and not player_img_url.endswith('.pdf') %}
+            <img src="{{ player_img_url }}" alt="{{ player.name }}" class="w-full h-80 object-cover border-4 border-green-300 rounded-lg shadow-xl">
+          {% else %}
+            <div class="w-full h-80 bg-gray-200 border-4 border-gray-300 rounded-lg shadow-xl flex items-center justify-center text-gray-500">
+              <div class="text-center">
+                <p class="text-lg font-semibold">{{ player.name }}</p>
+                <p class="text-sm">No image available</p>
+              </div>
+            </div>
+          {% endif %}
+          <div class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-50 rounded-lg">
+            <span class="bg-green-600 text-white px-6 py-3 rounded-lg text-2xl font-bold shadow-lg">SOLD to Team {{ player.sold_team }}</span>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="mt-8 rounded-2xl p-5 bg-black bg-opacity-30 backdrop-filter backdrop-blur-xl border border-white border-opacity-30 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-xl text-white tracking-wide">Bid History</h3>
+            {% if bids|length > 0 %}
+              <span class="text-xs px-3 py-1 rounded-full bg-indigo-500 bg-opacity-30 text-indigo-200 border border-indigo-400 border-opacity-30">{{ bids|length }} bids</span>
+            {% endif %}
+          </div>
+          {% if bids|length == 0 %}
+            <p class="text-white">No bids yet.</p>
+          {% else %}
+            <div class="overflow-x-auto">
+              <table class="w-full table-auto border-collapse">
+                <thead>
+                  <tr class="text-left border-b border-white border-opacity-20">
+                    <th class="px-4 py-3 text-white font-semibold">Team</th>
+                    <th class="px-4 py-3 text-white font-semibold">Amount</th>
+                    <th class="px-4 py-3 text-white font-semibold">Final</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for b in bids %}
+                  <tr class="border-b border-white border-opacity-10 hover:bg-white hover:bg-opacity-10 transition">
+                    <td class="px-4 py-3">
+                      {% if b.team == 'A' %}
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500 bg-opacity-20 text-blue-200 border border-blue-400 border-opacity-30">Team A</span>
+                      {% else %}
+                        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500 bg-opacity-20 text-purple-200 border border-purple-400 border-opacity-30">Team B</span>
+                      {% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-white font-extrabold">{{ b.amount }}</td>
+                    <td class="px-4 py-3">{% if b.final %}<span class="text-emerald-300 font-semibold">Yes</span>{% else %}<span class="text-white opacity-80">No</span>{% endif %}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+  {% if player.sold %}
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    (function() {
+      try {
+        var duration = 2 * 1000;
+        var end = Date.now() + duration;
+        (function frame() {
+          confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 } });
+          confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 } });
+          if (Date.now() < end) { requestAnimationFrame(frame); }
+        })();
+      } catch (e) {}
+    })();
+  </script>
+  {% endif %}
+  {% if others and others|length > 0 %}
+  <div class="mt-8">
+    <h3 class="text-lg font-semibold mb-3">Remaining Players</h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+      {% for op in others %}
+      <a href="/auction/{{ op.id }}" class="block border rounded overflow-hidden hover:shadow-sm bg-gray-50">
+        {% if op.media_url and not op.media_url.endswith('.pdf') %}
+          <img src="{{ op.media_url }}" alt="{{ op.name }}" class="w-full h-32 object-cover">
+        {% else %}
+          <div class="w-full h-32 bg-gray-200 flex items-center justify-center text-gray-500">No Image</div>
+        {% endif %}
+        <div class="p-3">
+          <p class="font-medium">{{ op.name }}</p>
+          <p class="text-xs text-gray-500">Base: {{ op.base_price or 0 }}</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% if player.unsold and not player.sold %}
+  <script>
+    // subtle red flash for unsold
+    (function(){
+      try {
+        var el = document.querySelector('.bg-white');
+        if (!el) return;
+        el.style.boxShadow = '0 0 0 4px rgba(239,68,68,0.3) inset';
+        setTimeout(function(){ el.style.boxShadow = ''; }, 1200);
+      } catch(e) {}
+    })();
+  </script>
+  {% endif %}
+{% endblock %}
+
+

@@ -1,35 +1,48 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="bg-white p-6 rounded shadow">
-    <h2 class="text-xl font-semibold mb-4">Leaderboard</h2>
+  <div class="bg-white bg-opacity-40 backdrop-filter backdrop-blur-lg border border-white border-opacity-30 p-8 rounded-2xl shadow-xl">
+    <h2 class="text-2xl font-extrabold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 via-amber-400 to-orange-400">Leaderboard</h2>
+
+    {% if players|length > 0 %}
+    <div class="mb-6 rounded-2xl p-5 bg-white bg-opacity-30 backdrop-filter backdrop-blur-lg border border-white border-opacity-30 flex items-center gap-4 relative overflow-hidden">
+      <div class="absolute -inset-1" style="background: radial-gradient(600px 200px at 10% -10%, rgba(251,191,36,0.25), transparent 60%);"></div>
+      <div class="relative w-12 h-12 flex items-center justify-center">
+        <span class="text-3xl">🏆</span>
+      </div>
+      <div class="relative">
+        <p class="text-lg font-extrabold text-yellow-200">Top Scorer</p>
+        <p class="text-2xl font-extrabold text-white">{{ players[0].name }} <span class="ml-2 text-yellow-300">{{ players[0].total_runs or 0 }} runs</span></p>
+      </div>
+    </div>
+    {% endif %}
     <div class="overflow-x-auto">
       <table class="w-full table-auto border-collapse">
         <thead>
-          <tr class="text-left border-b">
-            <th class="px-2 py-2">Name</th>
-            <th class="px-2 py-2">Role</th>
-            <th class="px-2 py-2">Matches</th>
-            <th class="px-2 py-2">Runs</th>
-            <th class="px-2 py-2">HS</th>
-            <th class="px-2 py-2">SR</th>
-            <th class="px-2 py-2">Wkts</th>
-            <th class="px-2 py-2">Eco</th>
-            <th class="px-2 py-2">Ducks</th>
+          <tr class="text-left border-b border-white border-opacity-30">
+            <th class="px-4 py-3 font-semibold text-gray-200">Name</th>
+            <th class="px-4 py-3 font-semibold text-gray-200">Role</th>
+            <th class="px-4 py-3 font-semibold text-gray-200">Matches</th>
+            <th class="px-4 py-3 font-semibold text-gray-200">Runs</th>
+            <th class="px-4 py-3 font-semibold text-gray-200">HS</th>
+            <th class="px-4 py-3 font-semibold text-gray-200">SR</th>
+            <th class="px-4 py-3 font-semibold text-gray-200">Wkts</th>
+            <th class="px-4 py-3 font-semibold text-gray-200">Eco</th>
+            <th class="px-4 py-3 font-semibold text-gray-200">Ducks</th>
           </tr>
         </thead>
         <tbody>
           {% for p in players %}
-          <tr class="border-b">
-            <td class="px-2 py-2">{{ p.name }}</td>
-            <td class="px-2 py-2">{{ p.role }}</td>
-            <td class="px-2 py-2">{{ p.matches or 0 }}</td>
-            <td class="px-2 py-2">{{ p.total_runs or 0 }}</td>
-            <td class="px-2 py-2">{{ p.highest_score or 0 }}</td>
-            <td class="px-2 py-2">{{ p.strike_rate or 0 }}</td>
-            <td class="px-2 py-2">{{ p.wickets or 0 }}</td>
-            <td class="px-2 py-2">{{ p.economy or 0 }}</td>
-            <td class="px-2 py-2">{{ p.ducks or 0 }}</td>
+          <tr class="border-b border-white border-opacity-10 hover:bg-white hover:bg-opacity-10 transition {% if loop.index0 == 0 %}bg-yellow-500 bg-opacity-5{% endif %}">
+            <td class="px-4 py-3 font-extrabold text-gray-100 flex items-center gap-2">{% if loop.index0 == 0 %}<span class="animate-bounce">🏆</span>{% endif %} {{ p.name }}</td>
+            <td class="px-4 py-3 text-gray-200">{{ p.role }}</td>
+            <td class="px-4 py-3 text-gray-200">{{ p.matches or 0 }}</td>
+            <td class="px-4 py-3 text-gray-200 font-semibold">{{ p.total_runs or 0 }}</td>
+            <td class="px-4 py-3 text-gray-200">{{ p.highest_score or 0 }}</td>
+            <td class="px-4 py-3 text-gray-200">{{ p.strike_rate or 0 }}</td>
+            <td class="px-4 py-3 text-gray-200">{{ p.wickets or 0 }}</td>
+            <td class="px-4 py-3 text-gray-200">{{ p.economy or 0 }}</td>
+            <td class="px-4 py-3 text-gray-200">{{ p.ducks or 0 }}</td>
           </tr>
           {% endfor %}
         </tbody>

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="bg-white p-8 rounded-lg shadow-lg">
+    <h2 class="text-2xl font-bold mb-6 text-gray-800">Teams</h2>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="border-2 border-blue-300 rounded-lg p-6 bg-gradient-to-br from-blue-50 to-blue-100">
+        <h3 class="font-bold text-xl text-blue-800 mb-4">Team A</h3>
+        {% if team_a|length == 0 %}
+          <div class="text-center py-8 bg-white rounded-lg border-2 border-dashed border-gray-300">
+            <p class="text-gray-600">No members yet.</p>
+          </div>
+        {% else %}
+          <ul class="space-y-3">
+            {% for p in team_a %}
+            <li class="flex items-center gap-4 border-2 border-blue-200 rounded-lg p-4 bg-white hover:shadow-md transition">
+              {% if p.img_url and not p.img_url.endswith('.pdf') %}
+                <img src="{{ p.img_url }}" class="w-16 h-16 object-cover rounded-lg border-2 border-blue-300" alt="{{ p.name }}">
+              {% else %}
+                <div class="w-16 h-16 bg-gray-200 rounded-lg border-2 border-blue-300 flex items-center justify-center text-gray-500 text-xs">IMG</div>
+              {% endif %}
+              <div>
+                <p class="font-bold text-lg text-gray-800">{{ p.name }}</p>
+                <p class="text-sm text-gray-600">Bought for <span class="font-semibold text-blue-700">{{ p.sold_price }}</span></p>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+      <div class="border-2 border-purple-300 rounded-lg p-6 bg-gradient-to-br from-purple-50 to-purple-100">
+        <h3 class="font-bold text-xl text-purple-800 mb-4">Team B</h3>
+        {% if team_b|length == 0 %}
+          <div class="text-center py-8 bg-white rounded-lg border-2 border-dashed border-gray-300">
+            <p class="text-gray-600">No members yet.</p>
+          </div>
+        {% else %}
+          <ul class="space-y-3">
+            {% for p in team_b %}
+            <li class="flex items-center gap-4 border-2 border-purple-200 rounded-lg p-4 bg-white hover:shadow-md transition">
+              {% if p.img_url and not p.img_url.endswith('.pdf') %}
+                <img src="{{ p.img_url }}" class="w-16 h-16 object-cover rounded-lg border-2 border-purple-300" alt="{{ p.name }}">
+              {% else %}
+                <div class="w-16 h-16 bg-gray-200 rounded-lg border-2 border-purple-300 flex items-center justify-center text-gray-500 text-xs">IMG</div>
+              {% endif %}
+              <div>
+                <p class="font-bold text-lg text-gray-800">{{ p.name }}</p>
+                <p class="text-sm text-gray-600">Bought for <span class="font-semibold text-purple-700">{{ p.sold_price }}</span></p>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+

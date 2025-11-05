@@ -1,13 +1,73 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="bg-white p-6 rounded shadow">
-    <h1 class="text-2xl font-bold mb-4">Cricket Stats Tracker</h1>
-    <p class="mb-4">Welcome — use the links above to add players, enter match stats, and view the leaderboard.</p>
-    <div class="space-x-3">
-      <a href="/add-player" class="bg-blue-600 text-white px-3 py-2 rounded">Add Player</a>
-      <a href="/add-match" class="bg-green-600 text-white px-3 py-2 rounded">Add Match</a>
-      <a href="/leaderboard" class="bg-gray-800 text-white px-3 py-2 rounded">Leaderboard</a>
-    </div>
-  </div>
+  <style>
+    main { max-width: 100%; padding: 0; margin: 0; }
+    .hero { position: relative; width: 100%; height: calc(100vh - 72px); background: #000; overflow: hidden; }
+    .slide-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+    .slide-img.show { opacity: 1; animation: panLR 2s linear forwards; }
+    @keyframes panLR { from { transform: scale(1.06) translateX(-4%); } to { transform: scale(1.06) translateX(4%); } }
+    .quote-bar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 16px; width: calc(100% - 32px); max-width: 1100px; background: rgba(0,0,0,.55); color: #fff; padding: 12px 16px; border-radius: 8px; font-style: italic; text-align: center; }
+    @media (max-width: 640px) { .hero { height: calc(100vh - 64px); } }
+  </style>
+
+  <section class="hero">
+    <img id="slideImg" class="slide-img show" src="https://images.unsplash.com/photo-1574627079083-0f3f5a7a2d3a?q=80&w=1920&auto=format&fit=crop" alt="Slide">
+    <div id="slideQuote" class="quote-bar">“People throw stones at you and you convert them into milestones.” — Sachin Tendulkar</div>
+  </section>
+
+  <script>
+    (function() {
+      var slides = [
+        {
+          src: "https://image-tc.galaxy.tf/wijpeg-1wgglezyuj1ues9wsuhv5gbff/mcg.jpg",
+          quote: "“People throw stones at you and you convert them into milestones.” — Sachin Tendulkar"
+        },
+        {
+          src: "https://images.pexels.com/photos/29162245/pexels-photo-29162245/free-photo-of-action-packed-cricket-match-on-sunny-day.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=500",
+          quote: "“Self-belief and hard work will always earn you success.” — Virat Kohli"
+        },
+        {
+          src: "https://thumbs.dreamstime.com/b/cricket-ball-top-bat-green-grass-ground-background-space-text-advertisement-high-quality-photo-349380447.jpg",
+          quote: "“First of all, convince yourself that you are the best...” — Wasim Akram"
+        },
+        {
+          src: "https://www.shutterstock.com/image-vector/night-cricket-stadium-illustration-vector-600nw-2160100275.jpg",
+          quote: "“You don’t play for the crowd; you play for the country.” — M.S. Dhoni"
+        },
+        {
+          src: "https://www.shutterstock.com/image-photo/high-angle-view-cricket-equipment-600nw-647525212.jpg",
+          quote: "“Enjoy the game and chase your dreams. Dreams do come true.” — Sachin Tendulkar"
+        },
+        {
+          src: "https://upload.wikimedia.org/wikipedia/commons/5/5f/Flintoff_bowling_Siddle%2C_2009_Ashes_2.jpg",
+          quote: "“I hate losing... that hunger for winning is always there.” — Virat Kohli"
+        }
+      ];
+
+      var idx = 0;
+      var img = document.getElementById('slideImg');
+      var quote = document.getElementById('slideQuote');
+
+      function show(i) {
+        // hide and reset animation
+        img.classList.remove('show');
+        img.style.animation = 'none';
+        // switch after a tiny delay
+        setTimeout(function() {
+          img.src = slides[i].src;
+          quote.textContent = slides[i].quote;
+          // force reflow to restart CSS animation reliably
+          void img.offsetWidth;
+          img.style.animation = '';
+          img.classList.add('show');
+        }, 50);
+      }
+
+      setInterval(function() {
+        idx = (idx + 1) % slides.length;
+        show(idx);
+      }, 2000);
+    })();
+  </script>
 {% endblock %}

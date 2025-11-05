@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="bg-white p-6 rounded shadow">
-    <h2 class="text-xl font-semibold mb-4">Add Match</h2>
+  <div class="bg-white p-8 rounded-lg shadow-lg">
+    <h2 class="text-2xl font-bold mb-6 text-gray-800">Add Match</h2>
     <form method="post">
       <div class="mb-4">
         <label class="block text-sm font-medium">Match name</label>
@@ -25,7 +25,17 @@
           <tbody>
             {% for p in players %}
             <tr class="border-b">
-              <td class="px-2 py-2">{{ p.name }}</td>
+              <td class="px-2 py-2">
+                <div class="flex items-center gap-3">
+                  {% set avatar = p.image_url or p.media_url or p.avatar_url %}
+                  {% if avatar %}
+                    <img src="{{ avatar }}" alt="{{ p.name }}" class="w-10 h-10 object-cover rounded-full border">
+                  {% else %}
+                    <div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-xs text-gray-600">IMG</div>
+                  {% endif %}
+                  <span>{{ p.name }}</span>
+                </div>
+              </td>
               <td class="px-2 py-2"><input type="number" name="runs_{{ p.id }}" min="0" class="w-20 border rounded px-2 py-1"></td>
               <td class="px-2 py-2"><input type="number" name="balls_{{ p.id }}" min="0" class="w-20 border rounded px-2 py-1"></td>
               <td class="px-2 py-2"><input type="number" name="balls_bowled_{{ p.id }}" min="0" class="w-24 border rounded px-2 py-1"></td>
@@ -38,8 +48,9 @@
         </table>
       </div>
 
-      <div class="mt-4">
-        <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded">Save Match</button>
+      <div class="mt-6">
+        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-semibold shadow-md transition transform hover:scale-105">Save Match</button>
+        <a href="/" class="ml-3 text-gray-600 hover:text-gray-800">Cancel</a>
       </div>
     </form>
   </div>
