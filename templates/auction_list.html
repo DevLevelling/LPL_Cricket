@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="bg-white p-6 rounded-lg shadow-lg">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-bold text-gray-800">Auction Players</h2>
+      <a href="/auction/add" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-semibold shadow-md transition transform hover:scale-105">Add to Auction</a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+      <div class="border-2 border-blue-300 rounded-lg p-5 bg-gradient-to-br from-blue-50 to-blue-100 shadow-md">
+        <p class="font-bold text-lg text-blue-800 mb-2">Team A Budget</p>
+        <p class="text-sm text-gray-700">Start: <span class="font-semibold">{{ team_a_budget }}</span></p>
+        <p class="text-sm text-gray-700">Remaining: <span class="font-bold text-lg text-blue-700">{{ team_a_remaining }}</span></p>
+      </div>
+      <div class="border-2 border-purple-300 rounded-lg p-5 bg-gradient-to-br from-purple-50 to-purple-100 shadow-md">
+        <p class="font-bold text-lg text-purple-800 mb-2">Team B Budget</p>
+        <p class="text-sm text-gray-700">Start: <span class="font-semibold">{{ team_b_budget }}</span></p>
+        <p class="text-sm text-gray-700">Remaining: <span class="font-bold text-lg text-purple-700">{{ team_b_remaining }}</span></p>
+      </div>
+    </div>
+
+    {% if players|length == 0 %}
+      <div class="text-center py-12 bg-gray-50 rounded-lg border-2 border-dashed border-gray-300">
+        <p class="text-gray-600 text-lg">No players in auction. Click "Add to Auction" to begin.</p>
+      </div>
+    {% else %}
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for p in players %}
+        <div class="rounded-2xl overflow-hidden bg-white bg-opacity-50 backdrop-filter backdrop-blur-lg border border-white border-opacity-40 shadow-lg">
+          {% if p.img_url and not p.img_url.endswith('.pdf') %}
+            <a href="/auction/{{ p.id }}"><img src="{{ p.img_url }}" alt="{{ p.name }}" class="w-full h-48 object-cover"></a>
+          {% else %}
+            <a href="/auction/{{ p.id }}" class="block w-full h-48 bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
+              <p class="text-gray-500 font-semibold">{{ p.name }}</p>
+            </a>
+          {% endif %}
+          <div class="p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <p class="font-extrabold text-lg text-gray-900">{{ p.name }}</p>
+                <p class="text-sm text-gray-700">Base: {{ p.base_price or 30000 }}</p>
+              </div>
+              <a href="/auction/{{ p.id }}" class="text-indigo-600 hover:text-indigo-800">Open</a>
+            </div>
+            <div class="flex items-center justify-between">
+              <form method="post" class="flex-1 mr-2">
+                <input type="hidden" name="pid" value="{{ p.id }}">
+                <input type="hidden" name="action" value="bidA">
+                <button type="submit" class="w-full btn bg-blue-600 text-white">Bid A</button>
+              </form>
+              <form method="post" class="flex-1 mx-2">
+                <input type="hidden" name="pid" value="{{ p.id }}">
+                <input type="hidden" name="action" value="confirm">
+                <button type="submit" class="w-full btn bg-emerald-600 text-white">Confirm</button>
+              </form>
+              <form method="post" class="flex-1 ml-2">
+                <input type="hidden" name="pid" value="{{ p.id }}">
+                <input type="hidden" name="action" value="bidB">
+                <button type="submit" class="w-full btn bg-purple-600 text-white">Bid B</button>
+              </form>
+            </div>
+            <div class="mt-3">
+              {% if p.sold %}
+                <span class="inline-block bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">Sold: Team {{ p.sold_team }} @ {{ p.sold_price }}</span>
+              {% elif p.unsold %}
+                <span class="inline-block bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm font-semibold">UNSOLD</span>
+              {% else %}
+                <span class="inline-block bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-semibold">Rounds left: {{ p.final_rounds_left }}</span>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endblock %}
+
+
