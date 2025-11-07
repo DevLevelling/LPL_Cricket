@@ -20,18 +20,31 @@
               <th class="px-2 py-2">Runs Conceded</th>
               <th class="px-2 py-2">Wickets</th>
               <th class="px-2 py-2">Maidens</th>
+              <th class="px-2 py-2">Bowl Type</th>
             </tr>
           </thead>
           <tbody>
             {% for p in players %}
-            <tr class="border-b">
-              <td class="px-2 py-2">{{ p.name }}</td>
+            <tr class="border-b" data-player-id="{{ p.id }}">
+              <td class="px-2 py-2">
+                <div class="flex items-center space-x-2">
+                  <span>{{ p.name }}</span>
+                  <span class="text-xs text-gray-500 empty-badge" data-player-id="{{ p.id }}"></span>
+                </div>
+              </td>
               <td class="px-2 py-2"><input type="number" name="runs_{{ p.id }}" min="0" class="w-20 border rounded px-2 py-1"></td>
               <td class="px-2 py-2"><input type="number" name="balls_{{ p.id }}" min="0" class="w-20 border rounded px-2 py-1"></td>
               <td class="px-2 py-2"><input type="number" name="balls_bowled_{{ p.id }}" min="0" class="w-24 border rounded px-2 py-1"></td>
               <td class="px-2 py-2"><input type="number" name="runs_conceded_{{ p.id }}" min="0" class="w-24 border rounded px-2 py-1"></td>
               <td class="px-2 py-2"><input type="number" name="wickets_{{ p.id }}" min="0" class="w-16 border rounded px-2 py-1"></td>
               <td class="px-2 py-2"><input type="number" name="maidens_{{ p.id }}" min="0" class="w-16 border rounded px-2 py-1"></td>
+              <td class="px-2 py-2">
+                <select name="bowl_type_{{ p.id }}" class="border rounded px-2 py-1 w-28">
+                  <option value="">-</option>
+                  <option value="spin">Spin</option>
+                  <option value="pace">Pace</option>
+                </select>
+              </td>
             </tr>
             {% endfor %}
           </tbody>
@@ -43,4 +56,30 @@
       </div>
     </form>
   </div>
+  <script>
+    // Visual guard: mark rows with no inputs as "No input".
+    document.addEventListener('DOMContentLoaded', function () {
+      function evaluateRow(row) {
+        const inputs = Array.from(row.querySelectorAll('input[type="number"]'));
+        // Consider a field "entered" if its value is not exactly an empty string.
+        const hasAnyInput = inputs.some(i => i.value !== "");
+        const badge = row.querySelector('.empty-badge');
+        if (!hasAnyInput) {
+          row.classList.add('opacity-60');
+          if (badge) badge.textContent = 'No input';
+        } else {
+          row.classList.remove('opacity-60');
+          if (badge) badge.textContent = '';
+        }
+      }
+
+      const rows = Array.from(document.querySelectorAll('tr[data-player-id]'));
+      rows.forEach(row => {
+        evaluateRow(row);
+        // attach listeners to inputs in the row
+        const inputs = Array.from(row.querySelectorAll('input[type="number"]'));
+        inputs.forEach(i => i.addEventListener('input', () => evaluateRow(row)));
+      });
+    });
+  </script>
 {% endblock %}

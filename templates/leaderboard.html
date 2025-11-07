@@ -1,39 +1,117 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <div class="bg-white p-6 rounded shadow">
-    <h2 class="text-xl font-semibold mb-4">Leaderboard</h2>
-    <div class="overflow-x-auto">
-      <table class="w-full table-auto border-collapse">
-        <thead>
-          <tr class="text-left border-b">
-            <th class="px-2 py-2">Name</th>
-            <th class="px-2 py-2">Role</th>
-            <th class="px-2 py-2">Matches</th>
-            <th class="px-2 py-2">Runs</th>
-            <th class="px-2 py-2">HS</th>
-            <th class="px-2 py-2">SR</th>
-            <th class="px-2 py-2">Wkts</th>
-            <th class="px-2 py-2">Eco</th>
-            <th class="px-2 py-2">Ducks</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for p in players %}
-          <tr class="border-b">
-            <td class="px-2 py-2">{{ p.name }}</td>
-            <td class="px-2 py-2">{{ p.role }}</td>
-            <td class="px-2 py-2">{{ p.matches or 0 }}</td>
-            <td class="px-2 py-2">{{ p.total_runs or 0 }}</td>
-            <td class="px-2 py-2">{{ p.highest_score or 0 }}</td>
-            <td class="px-2 py-2">{{ p.strike_rate or 0 }}</td>
-            <td class="px-2 py-2">{{ p.wickets or 0 }}</td>
-            <td class="px-2 py-2">{{ p.economy or 0 }}</td>
-            <td class="px-2 py-2">{{ p.ducks or 0 }}</td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  <div class="grid grid-cols-1 gap-6">
+    <div class="bg-white p-6 rounded shadow">
+      <h3 class="text-lg font-semibold mb-3">Batting Leaderboard</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full table-auto border-collapse">
+          <thead>
+            <tr class="text-left border-b">
+              <th class="px-2 py-2">Name</th>
+              <th class="px-2 py-2">Role</th>
+              <th class="px-2 py-2">Matches</th>
+              <th class="px-2 py-2">Runs</th>
+              <th class="px-2 py-2">HS</th>
+              <th class="px-2 py-2">SR</th>
+              <th class="px-2 py-2">Ducks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in batting %}
+            <tr class="border-b">
+              <td class="px-2 py-2">{{ p.name }}</td>
+              <td class="px-2 py-2">{{ p.role }}</td>
+              <td class="px-2 py-2">{{ p.matches or 0 }}</td>
+              <td class="px-2 py-2">{{ p.total_runs or 0 }}</td>
+              <td class="px-2 py-2">{{ p.highest_score or 0 }}</td>
+              <td class="px-2 py-2">{{ p.strike_rate or 0 }}</td>
+              <td class="px-2 py-2">{{ p.ducks or 0 }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded shadow">
+      <h3 class="text-lg font-semibold mb-3">Bowling Leaderboard (Overall)</h3>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full table-auto border-collapse">
+          <thead>
+            <tr class="text-left border-b">
+              <th class="px-2 py-2">Name</th>
+              <th class="px-2 py-2">Role</th>
+              <th class="px-2 py-2">Matches</th>
+              <th class="px-2 py-2">Wkts</th>
+              <th class="px-2 py-2">Eco</th>
+              <th class="px-2 py-2">Bowl Type</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in bowling %}
+            <tr class="border-b">
+              <td class="px-2 py-2">{{ p.name }}</td>
+              <td class="px-2 py-2">{{ p.role }}</td>
+              <td class="px-2 py-2">{{ p.matches or 0 }}</td>
+              <td class="px-2 py-2">{{ p.wickets or 0 }}</td>
+              <td class="px-2 py-2">{{ p.economy or 0 }}</td>
+              <td class="px-2 py-2">{{ p.bowl_type or '-' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <h4 class="font-semibold mb-2">Spin Bowlers</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full table-auto border-collapse">
+              <thead>
+                <tr class="text-left border-b">
+                  <th class="px-2 py-2">Name</th>
+                  <th class="px-2 py-2">Wkts</th>
+                  <th class="px-2 py-2">Eco</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in spin_bowlers %}
+                <tr class="border-b">
+                  <td class="px-2 py-2">{{ p.name }}</td>
+                  <td class="px-2 py-2">{{ p.wickets or 0 }}</td>
+                  <td class="px-2 py-2">{{ p.economy or 0 }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-semibold mb-2">Pace Bowlers</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full table-auto border-collapse">
+              <thead>
+                <tr class="text-left border-b">
+                  <th class="px-2 py-2">Name</th>
+                  <th class="px-2 py-2">Wkts</th>
+                  <th class="px-2 py-2">Eco</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for p in pace_bowlers %}
+                <tr class="border-b">
+                  <td class="px-2 py-2">{{ p.name }}</td>
+                  <td class="px-2 py-2">{{ p.wickets or 0 }}</td>
+                  <td class="px-2 py-2">{{ p.economy or 0 }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 {% endblock %}
